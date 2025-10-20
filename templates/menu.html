@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+
+<h2>Our Desserts</h2>
+<div class="dessert-container">
+    {% for dessert in desserts %}
+    <div class="dessert-card">
+        <img src="{{ url_for('static', filename=dessert.image) }}" alt="{{ dessert.name }}">
+        <h3>{{ dessert.name }}</h3>
+        <p>${{ '%.2f'|format(dessert.price) }}</p>
+        <button class="order-btn"
+                data-id="{{ dessert.id }}"
+                data-name="{{ dessert.name }}"
+                data-price="{{ dessert.price }}"
+                data-image="{{ url_for('static', filename=dessert.image) }}">
+            Order
+        </button>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Popup Modal -->
+<div id="orderModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <img id="modalImage" src="">
+        <h2 id="modalName"></h2>
+        <p id="modalPrice"></p>
+
+        <form action="{{ url_for('add_to_cart') }}" method="POST">
+            <input type="hidden" id="dessertId" name="id">
+            
+            <label for="quantity">Quantity:</label>
+            <input type="range" id="quantity" name="quantity" min="1" max="10" value="1" oninput="updateQtyLabel()">
+            <span id="qtyLabel">1</span><br>
+
+            <label for="bundle">Bundle:</label>
+            <select id="bundle" name="bundle">
+                <option value="regular">Regular</option>
+                <option value="premium">Premium</option>
+            </select><br>
+
+            <button type="submit" id="confirmOrder">Add to Cart</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById("orderModal");
+    const closeBtn = document.querySelector(".close");
+    const qtySlider = document.getElementById("quantity");
+    const qtyLabel = document.getElementById("qtyLabel");
+
+    document.querySelectorAll(".order-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            modal.style.display = "flex";
+            document.getElementById("modalImage").src = button.dataset.image;
+            document.getElementById("modalName").textContent = button.dataset.name;
+            document.getElementById("modalPrice").textContent = `$${button.dataset.price}`;
+            document.getElementById("dessertId").value = button.dataset.id;
+
+            qtySlider.value = 1;
+            qtyLabel.textContent = "1";
+            document.getElementById("bundle").value = "regular";
+        });
+    });
+
+    closeBtn.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if (e.target == modal) modal.style.display = "none"; };
+    function updateQtyLabel() { qtyLabel.textContent = qtySlider.value; }
+</script>
+
+{% endblock %}
